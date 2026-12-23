@@ -1,23 +1,26 @@
 /* ══════════════════════════════════════════════════════════════════════
-   배치표참고용 · 회원/로그인/배치표 조회 (js/auth.js)
+   배치표참고용 · 입장 코드 · 마스터 관리창 (js/auth.js) — v2 초간단 2코드
 
    두 가지 모드:
      1) 로컬 샘플 체험 모드 (config 의 SUPABASE_URL · SUPABASE_ANON_KEY 가 비어 있음)
-        - 이 기기(localStorage)에만 가상 계정을 만든다. PIN 은 salt + SHA-256 해시로만 저장.
+        - 이 기기(localStorage)에만 가상 코드 해시(salt + SHA-256)를 저장한다.
+        - 기본 코드: 일반 'DEMO' · 마스터 'MASTER' (js/config.js 에서 바꿀 수 있음)
         - 배치표는 js/sample-data.js 의 SAMPLE_ROSTERS (가상 번호 101~105) 사용.
      2) Supabase 연결 모드 (config 두 값이 채워짐)
-        - 아래 RPC 를 호출한다. PIN·팀코드 검증은 전부 서버(SQL, SECURITY DEFINER)에서 한다.
-          · roster_register(p_caddy_no, p_pin, p_team_code)
-          · roster_login(p_caddy_no, p_pin)
-          · roster_get_days(p_caddy_no, p_pin)
-        - 브라우저에는 PIN 해시도, 권한 없는 배치표 데이터도 내려오지 않는다.
+        - 아래 RPC 를 호출한다. 코드 검증은 전부 서버(SQL, SECURITY DEFINER)에서 한다.
+          · roster_enter_with_code(p_code)                → { ok, role:'member'|'master', days }
+          · roster_master_verify(p_master_code)           → { ok }
+          · roster_master_update_codes(p_master_code, p_new_team_code, p_new_master_code)
+        - 서버에 v2 SQL(dongbusan-roster-v2-codes.sql)이 아직 없으면 PostgREST 가
+          HTTP 404 + code 'PGRST202' 를 돌려준다 → { ok:false, code:'pgrst202', message:'...대기 중...' }
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   var CFG = window.ROSTER_CONFIG || {};
-  var KEY_ACCOUNTS = 'dongbusan_roster_demo_accounts_v1';
-  var KEY_SESSION = 'dongbusan_roster_session_v1';
+  var KEY_DEMO_CODES = 'dongbusan_roster_demo_codes_v2';
+  var KEY_SESSION = 'dongbusan_roster_session_v2';
+  var PGRST202_MSG = '서버 코드 기능 업데이트 대기 중입니다. 관리자가 SQL 설정을 마치면 바로 이용할 수 있어요.';
 
   function text(v) { return (v === undefined || v === null) ? '' : String(v).trim(); }
 
@@ -91,7 +94,7 @@
     return out;
   }
 
-  /* ───────────── 로컬 샘플 체험 모드 (localStorage 가상 계정) ───────────── */
+  /* ───────────── 로컬 샘플 체험 모드 (localStorage 가상 코드 해시) ───────────── */
 
   function randomSalt() {
     var a = new Uint8Array(16);
@@ -102,85 +105,128 @@
     return s;
   }
 
-  function hashPin(pin, salt) {
-    return sha256Hex('dongbusan-roster-demo-v1|' + salt + '|' + pin);
+  function hashCode(code, salt) {
+    return sha256Hex('dongbusan-roster-demo-v2|' + salt + '|' + code);
   }
 
-  function readAccounts() {
+  function makeCodeRec(code) {
+    var salt = randomSalt();
+    return { salt: salt, hash: hashCode(code, salt) };
+  }
+
+  function readDemoCodes() {
     try {
-      var raw = window.localStorage.getItem(KEY_ACCOUNTS);
-      var obj = raw ? JSON.parse(raw) : {};
-      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
-    } catch (e) { return {}; }
+      var raw = window.localStorage.getItem(KEY_DEMO_CODES);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (obj && typeof obj === 'object' && (obj.team || obj.master)) return obj;
+    } catch (e) {}
+    return null;
   }
 
-  function writeAccounts(obj) {
-    try { window.localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(obj)); return true; }
+  /* 저장된 데모 코드가 없으면 config 의 기본 코드(DEMO · MASTER)로 한 번만 만들어 둔다 */
+  function ensureDemoCodes() {
+    var cur = readDemoCodes();
+    if (cur) return cur;
+    var teamCode = text(CFG.DEMO_TEAM_CODE || 'DEMO');
+    var masterCode = text(CFG.DEMO_MASTER_CODE || 'MASTER');
+    var out = {
+      team: teamCode ? makeCodeRec(teamCode) : null,
+      master: masterCode ? makeCodeRec(masterCode) : null
+    };
+    try { window.localStorage.setItem(KEY_DEMO_CODES, JSON.stringify(out)); } catch (e) {}
+    return out;
+  }
+
+  function writeDemoCodes(obj) {
+    try { window.localStorage.setItem(KEY_DEMO_CODES, JSON.stringify(obj)); return true; }
     catch (e) { return false; }
   }
 
-  function demoRegister(caddyNo, pin, teamCode) {
-    if (!/^[0-9]{1,4}$/.test(caddyNo)) {
-      return Promise.resolve({ ok: false, code: 'invalid_caddy_no', message: '캐디 번호는 숫자 1~4자리로 입력해 주세요.' });
+  function demoHas(rec, code) {
+    return !!(rec && rec.salt && rec.hash && code && hashCode(code, rec.salt) === rec.hash);
+  }
+
+  function demoDays() {
+    var list = Array.isArray(window.SAMPLE_ROSTERS) ? window.SAMPLE_ROSTERS : [];
+    return list.map(function (r) { return { date: r.date, data: r.data, sheet_url: r.sheet_url || '' }; });
+  }
+
+  function demoEnterWithCode(rawCode) {
+    var code = text(rawCode);
+    var db = ensureDemoCodes();
+    var team = db ? db.team : null, master = db ? db.master : null;
+    if (!team && !master) {
+      return Promise.resolve({ ok: false, code: 'not_configured', message: '입장 코드가 아직 설정되지 않았어요. 관리자에게 문의해 주세요.' });
     }
-    if (!/^[0-9]{4,6}$/.test(pin)) {
-      return Promise.resolve({ ok: false, code: 'invalid_pin', message: 'PIN은 숫자 4~6자리로 정해 주세요.' });
+    if (!code) {
+      return Promise.resolve({ ok: false, code: 'bad_code', message: '입장 코드가 맞지 않아요.' });
     }
-    var acc = readAccounts();
-    if (acc[caddyNo]) {
-      return Promise.resolve({ ok: false, code: 'exists', message: '이미 등록된 번호예요. 로그인 탭에서 로그인해 주세요.' });
+    if (team && demoHas(team, code)) {
+      return Promise.resolve({ ok: true, role: 'member', days: demoDays() });
     }
-    var min = Number(CFG.DEMO_CADDY_MIN || 101), max = Number(CFG.DEMO_CADDY_MAX || 105);
-    var n = Number(caddyNo);
-    if (!(n >= min && n <= max)) {
-      return Promise.resolve({
-        ok: false, code: 'demo_only',
-        message: '샘플 체험 모드에서는 가상 번호 ' + min + '~' + max + '번만 등록할 수 있어요.'
-      });
+    if (master && demoHas(master, code)) {
+      return Promise.resolve({ ok: true, role: 'master', days: demoDays() });
     }
-    if (text(teamCode) !== text(CFG.DEMO_TEAM_CODE || 'DEMO')) {
-      return Promise.resolve({ ok: false, code: 'bad_team_code', message: '팀 입장 코드가 맞지 않아요.' });
+    return Promise.resolve({ ok: false, code: 'bad_code', message: '입장 코드가 맞지 않아요.' });
+  }
+
+  function demoMasterVerify(rawCode) {
+    var code = text(rawCode);
+    var db = ensureDemoCodes();
+    var master = db ? db.master : null;
+    if (!master) {
+      return Promise.resolve({ ok: false, code: 'master_not_configured', message: '마스터 코드가 아직 설정되지 않았어요.' });
+    }
+    if (!code || !demoHas(master, code)) {
+      return Promise.resolve({ ok: false, code: 'bad_master_code', message: '마스터 코드가 맞지 않아요.' });
+    }
+    return Promise.resolve({ ok: true });
+  }
+
+  function demoMasterUpdateCodes(rawMaster, rawTeamNew, rawMasterNew) {
+    var masterIn = text(rawMaster);
+    var teamNew = text(rawTeamNew);
+    var masterNew = text(rawMasterNew);
+    var db = ensureDemoCodes();
+    var master = db ? db.master : null;
+    if (!master) {
+      return Promise.resolve({ ok: false, code: 'master_not_configured', message: '마스터 코드가 아직 설정되지 않았어요.' });
+    }
+    if (!masterIn || !demoHas(master, masterIn)) {
+      return Promise.resolve({ ok: false, code: 'bad_master_code', message: '마스터 코드가 맞지 않아요.' });
+    }
+    if (!teamNew && !masterNew) {
+      return Promise.resolve({ ok: false, code: 'no_new_code', message: '변경할 새 입장 코드를 입력해 주세요.' });
+    }
+    if (teamNew && (teamNew.length < 4 || teamNew.length > 32)) {
+      return Promise.resolve({ ok: false, code: 'invalid_team_code', message: '일반 입장 코드는 4~32자로 입력해 주세요.' });
+    }
+    if (masterNew && (masterNew.length < 4 || masterNew.length > 32)) {
+      return Promise.resolve({ ok: false, code: 'invalid_master_code', message: '마스터 입장 코드는 4~32자로 입력해 주세요.' });
+    }
+    if (teamNew && masterNew && teamNew === masterNew) {
+      return Promise.resolve({ ok: false, code: 'same_code', message: '일반 입장 코드와 마스터 입장 코드는 서로 다르게 정해 주세요.' });
+    }
+    if (teamNew && !masterNew && demoHas(master, teamNew)) {
+      return Promise.resolve({ ok: false, code: 'same_code', message: '일반 입장 코드는 마스터 입장 코드와 다르게 정해 주세요.' });
+    }
+    if (masterNew && !teamNew && demoHas(db.team, masterNew)) {
+      return Promise.resolve({ ok: false, code: 'same_code', message: '마스터 입장 코드는 일반 입장 코드와 다르게 정해 주세요.' });
     }
 
-    var salt = randomSalt();
-    acc[caddyNo] = {
-      salt: salt,
-      hash: hashPin(pin, salt),
-      role: 'member',
-      createdAt: new Date().toISOString()
-    };
-    if (!writeAccounts(acc)) {
+    var next = { team: db.team, master: db.master };
+    if (teamNew) next.team = makeCodeRec(teamNew);
+    if (masterNew) next.master = makeCodeRec(masterNew);
+    if (!writeDemoCodes(next)) {
       return Promise.resolve({ ok: false, code: 'storage', message: '이 브라우저에 저장할 수 없어요. 시크릿 모드인지 확인해 주세요.' });
     }
-    return Promise.resolve({ ok: true, caddy_no: caddyNo, role: 'member' });
-  }
 
-  function demoCheck(caddyNo, pin) {
-    var acc = readAccounts();
-    var rec = acc[caddyNo];
-    if (!rec || !rec.salt || !rec.hash) {
-      return { ok: false, code: 'not_found', message: "등록되지 않은 번호예요. '처음 등록' 탭에서 먼저 등록해 주세요." };
-    }
-    if (hashPin(pin, rec.salt) !== rec.hash) {
-      return { ok: false, code: 'bad_pin', message: 'PIN이 맞지 않아요. 다시 한번 확인해 주세요.' };
-    }
-    return { ok: true, caddy_no: caddyNo, role: rec.role || 'member' };
-  }
+    var message;
+    if (teamNew && masterNew) message = '일반 입장 코드와 마스터 입장 코드를 변경했어요.';
+    else if (teamNew) message = '일반 입장 코드를 변경했어요. 기존 코드는 이제 무효예요.';
+    else message = '마스터 입장 코드를 변경했어요. 기존 마스터 코드는 이제 무효예요.';
 
-  function demoLogin(caddyNo, pin) {
-    return Promise.resolve(demoCheck(caddyNo, pin));
-  }
-
-  function demoGetDays(caddyNo, pin) {
-    var chk = demoCheck(caddyNo, pin);
-    if (!chk.ok) return Promise.resolve(chk);
-    var list = Array.isArray(window.SAMPLE_ROSTERS) ? window.SAMPLE_ROSTERS : [];
-    return Promise.resolve({
-      ok: true,
-      caddy_no: caddyNo,
-      role: chk.role,
-      days: list.map(function (r) { return { date: r.date, data: r.data, sheet_url: r.sheet_url || '' }; })
-    });
+    return Promise.resolve({ ok: true, updated_team: !!teamNew, updated_master: !!masterNew, message: message });
   }
 
   /* ───────────── Supabase 연결 모드 (PostgREST RPC) ───────────── */
@@ -202,6 +248,13 @@
         var data = null;
         try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
         if (!res.ok) {
+          var errCode = (data && typeof data === 'object') ? text(data.code) : '';
+          var errMsg = (data && typeof data === 'object') ? text(data.message) : '';
+          /* v2 SQL 을 아직 실행하지 않은 서버: PostgREST 가 PGRST202(함수 없음) 로 답한다 */
+          if (errCode === 'PGRST202' || errCode === 'PGRST203' ||
+              /could not find the function/i.test(errMsg) || /schema cache/i.test(errMsg)) {
+            return { ok: false, code: 'pgrst202', message: PGRST202_MSG };
+          }
           if (window.console && console.warn) console.warn('[roster rpc] ' + name + ' HTTP ' + res.status + ' ' + String(txt || '').slice(0, 300));
           return { ok: false, code: 'http_' + res.status, message: '연결에 실패했어요. 잠시 후 다시 시도해 주세요.' };
         }
@@ -213,17 +266,24 @@
     });
   }
 
-  function liveRegister(caddyNo, pin, teamCode) {
-    return rpc('roster_register', { p_caddy_no: caddyNo, p_pin: pin, p_team_code: teamCode });
-  }
-  function liveLogin(caddyNo, pin) {
-    return rpc('roster_login', { p_caddy_no: caddyNo, p_pin: pin });
-  }
-  function liveGetDays(caddyNo, pin) {
-    return rpc('roster_get_days', { p_caddy_no: caddyNo, p_pin: pin });
+  function liveEnterWithCode(code) {
+    return rpc('roster_enter_with_code', { p_code: code });
   }
 
-  /* ───────────── 로그인 세션 (탭을 닫으면 사라지는 sessionStorage) ───────────── */
+  function liveMasterVerify(masterCode) {
+    return rpc('roster_master_verify', { p_master_code: masterCode });
+  }
+
+  function liveMasterUpdateCodes(masterCode, newTeamCode, newMasterCode) {
+    /* 세 키를 항상 보내 PostgREST 가 함수를 정확히 찾게 한다 (변경 안 하는 값은 null) */
+    return rpc('roster_master_update_codes', {
+      p_master_code: masterCode,
+      p_new_team_code: newTeamCode ? newTeamCode : null,
+      p_new_master_code: newMasterCode ? newMasterCode : null
+    });
+  }
+
+  /* ───────────── 입장 세션 (탭을 닫으면 사라지는 sessionStorage · localStorage 에는 절대 남기지 않음) ───────────── */
 
   function sessionGet() {
     try {
@@ -242,13 +302,18 @@
 
   window.RosterAuth = {
     isLive: isLive,
-    register: function (no, pin, team) { return isLive() ? liveRegister(no, pin, team) : demoRegister(no, pin, team); },
-    login: function (no, pin) { return isLive() ? liveLogin(no, pin) : demoLogin(no, pin); },
-    getDays: function (no, pin) { return isLive() ? liveGetDays(no, pin) : demoGetDays(no, pin); },
-    demoHasAccount: function (no) { return !!readAccounts()[no]; },
+    enterWithCode: function (code) { return isLive() ? liveEnterWithCode(code) : demoEnterWithCode(code); },
+    masterVerify: function (code) { return isLive() ? liveMasterVerify(code) : demoMasterVerify(code); },
+    masterUpdateCodes: function (masterCode, newTeamCode, newMasterCode) {
+      return isLive()
+        ? liveMasterUpdateCodes(masterCode, newTeamCode, newMasterCode)
+        : demoMasterUpdateCodes(masterCode, newTeamCode, newMasterCode);
+    },
     session: { get: sessionGet, set: sessionSet, clear: sessionClear },
     /* 테스트 확인용 (앱 로직에서는 쓰지 않음) */
     _sha256Hex: sha256Hex,
-    _hashPin: hashPin
+    _hashCode: hashCode,
+    _KEY_DEMO_CODES: KEY_DEMO_CODES,
+    _KEY_SESSION: KEY_SESSION
   };
 })();

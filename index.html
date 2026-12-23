@@ -280,42 +280,84 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   .c-sub{font-size:9.5px}
 }
 
-/* ── 입장 게이트 (로그인 · 처음 등록) ── */
-.gate{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
-.gate-inner{width:100%;max-width:420px}
-.gate-card{background:var(--card);border-radius:22px;padding:22px 18px 20px}
+/* ── 입장 게이트 (입장 코드 1칸) ── */
+.gate{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:calc(34px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.gate-inner{width:100%;max-width:420px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.gate-card{background:var(--card);border-radius:22px;padding:24px 18px 12px}
 .gate-title{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.02em}
 .gate-sub{margin:5px 0 0;font-size:13px;line-height:1.45;font-weight:500;color:var(--quiet)}
-.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;padding:4px;border-radius:999px;background:var(--fill)}
-.gate-tab{height:44px;border:0;border-radius:999px;background:transparent;color:var(--quiet);font-family:inherit;font-size:14.5px;font-weight:700;line-height:1;cursor:pointer;transition:background 120ms ease-out,color 120ms ease-out}
-.gate-tab.on{background:var(--key);color:var(--on-key)}
-.gate-tab:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-.gate-form{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.gate-form{margin-top:18px;display:flex;flex-direction:column;gap:12px}
 .gf-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .gf-label{font-size:12.5px;font-weight:700;line-height:1.3;color:var(--quiet)}
-.gf-input{width:100%;height:48px;padding:0 14px;border:1px solid var(--grid);border-radius:14px;background:var(--card);color:var(--text);font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.02em;-webkit-appearance:none;appearance:none}
+.code-wrap{position:relative;display:block}
+.gf-input{width:100%;height:50px;padding:0 14px;border:1px solid var(--grid);border-radius:14px;background:var(--card);color:var(--text);font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.02em;-webkit-appearance:none;appearance:none}
 .gf-input::placeholder{color:var(--quiet);opacity:.7;font-weight:500;font-size:14px;letter-spacing:0}
 .gf-input:focus-visible{outline:2px solid var(--key);outline-offset:1px;border-color:var(--key)}
-.gate-submit{height:50px;margin-top:2px;border:0;border-radius:14px;background:var(--key);color:var(--on-key);font-family:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer;transition:transform 120ms ease-out,opacity 120ms ease-out}
+.gf-input.code-input{padding-right:52px}
+.eye-btn{position:absolute;top:0;right:0;width:50px;height:50px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0 14px 14px 0;background:transparent;color:var(--quiet);cursor:pointer}
+.eye-btn:active{opacity:.6}
+.eye-btn:focus-visible{outline:2px solid var(--key);outline-offset:-2px}
+.eye-btn svg{display:block;fill:currentColor}
+.eye-btn .eye-off{display:none}
+.eye-btn[aria-pressed="true"] .eye-on{display:none}
+.eye-btn[aria-pressed="true"] .eye-off{display:block}
+.gate-submit{height:52px;margin-top:2px;border:0;border-radius:14px;background:var(--key);color:var(--on-key);font-family:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer;transition:transform 120ms ease-out,opacity 120ms ease-out}
 .gate-submit:active:not(:disabled){transform:scale(.985)}
 .gate-submit:disabled{opacity:.55;cursor:default}
 .gate-submit:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-.gf-hint{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:12.5px;line-height:1.45;color:var(--text)}
 .gate-msg{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--bad);font-size:13px;font-weight:700;line-height:1.45}
 .gate-msg.ok{color:var(--good)}
-.gate-foot{margin:16px 0 0;display:flex;justify-content:center}
-.gate-note{margin:10px 4px 0;font-size:11.5px;line-height:1.5;text-align:center;color:var(--quiet)}
+.gate-footnote{margin:14px 2px 0;font-size:11.5px;line-height:1.5;text-align:center;color:var(--quiet)}
+.gate-foot{margin:10px 0 0;padding-top:4px;border-top:1px solid var(--rule);display:flex;flex-direction:column;align-items:center;gap:2px}
+.admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--quiet);font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grid)}
+.admin-link:active{opacity:.6}
+.admin-link:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 .demo-badge{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:5px 10px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:11px;font-weight:700;line-height:1.3;text-align:center}
 
-/* ── 로그인 후 헤더(내 번호 · 로그아웃) ── */
+/* ── 배치표 화면 헤더 (마스터 관리 · 나가기) ── */
 .top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .top-row > div{min-width:0}
-.logout-btn{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--quiet);font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;transition:transform 120ms ease-out}
-.logout-btn:active{transform:scale(.97)}
-.logout-btn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.head-actions{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.logout-btn,.admin-btn{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--quiet);font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;transition:transform 120ms ease-out}
+.admin-btn{color:var(--key);border-color:var(--key)}
+.logout-btn:active,.admin-btn:active{transform:scale(.97)}
+.logout-btn:focus-visible,.admin-btn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 .acct-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
-.acct-no{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;background:var(--fill);color:var(--text);font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
-.acct-no:empty{display:none}
+.role-badge{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:11.5px;font-weight:800;line-height:1;white-space:nowrap}
+
+/* ── 마스터 관리창 (모달 시트) ── */
+html.m-open,body.m-open{overflow:hidden;overscroll-behavior:none}
+.m-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgb(18 12 15 / .58);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+@media (min-width:560px){ .m-overlay{align-items:center;padding:24px} }
+.m-sheet{width:100%;max-width:420px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);color:var(--text);border-radius:22px;padding:14px 16px 14px;box-shadow:0 18px 50px rgb(0 0 0 / .30)}
+.m-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.m-title{margin:0;font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.m-x{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0 -10px 0 0;border:0;border-radius:50%;background:transparent;color:var(--quiet);font-family:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+.m-x:active{opacity:.6}
+.m-x:focus-visible{outline:2px solid var(--key);outline-offset:-2px}
+.m-lead{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--quiet)}
+.m-step{margin-top:8px}
+.m-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-top:10px}
+.m-label{font-size:12.5px;font-weight:700;line-height:1.3;color:var(--quiet)}
+.m-input{width:100%;height:46px;padding:0 13px;border:1px solid var(--grid);border-radius:12px;background:var(--card);color:var(--text);font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.01em;-webkit-appearance:none;appearance:none}
+.m-input::placeholder{color:var(--quiet);opacity:.7;font-weight:500;font-size:13.5px;letter-spacing:0}
+.m-input:focus-visible{outline:2px solid var(--key);outline-offset:1px;border-color:var(--key)}
+.m-input.code-input{height:46px;padding-right:48px}
+.m-input.code-input + .eye-btn{width:46px;height:46px;border-radius:0 12px 12px 0}
+.m-btn{width:100%;height:46px;margin-top:10px;border:0;border-radius:12px;background:var(--key);color:var(--on-key);font-family:inherit;font-size:14.5px;font-weight:800;line-height:1;cursor:pointer;transition:transform 120ms ease-out,opacity 120ms ease-out}
+.m-btn:active:not(:disabled){transform:scale(.985)}
+.m-btn:disabled{opacity:.55;cursor:default}
+.m-btn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.m-btn.small{height:44px;margin-top:8px;font-size:13.5px}
+.m-btn.line{background:var(--card);color:var(--text);border:1px solid var(--grid)}
+.m-sec{margin-top:12px;padding:12px 12px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--fill)}
+.m-sec-title{margin:0;font-size:13.5px;font-weight:800;line-height:1.3}
+.m-note{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--quiet)}
+.m-toast{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card);color:var(--bad);font-size:12.5px;font-weight:700;line-height:1.4}
+.m-toast.ok{color:var(--good)}
+.m-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.m-actions.one{grid-template-columns:1fr}
+.m-actions .m-btn{margin-top:0}
 
 /* 검색으로 다른 캐디를 보고 있을 때(내 번호는 아니고 조회 중인 칸) */
 .sh-c.view{box-shadow:inset 0 0 0 2px var(--key)}
@@ -330,58 +372,40 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
 </head>
 <body>
 
-<!-- 입장 게이트: 로그인 / 처음 등록 -->
+<!-- 입장 게이트: 입장 코드 1칸 -->
 <div class="gate" id="screen-gate">
   <div class="gate-inner">
     <section class="gate-card" aria-labelledby="gate-title">
       <h1 class="gate-title" id="gate-title">배치표참고용</h1>
       <p class="gate-sub">동부산 캐디 배치표 · 내 자리와 기상 시간을 한눈에</p>
 
-      <div class="gate-tabs" role="tablist" aria-label="입장 방법">
-        <button class="gate-tab on" id="gate-tab-login" type="button" role="tab" aria-selected="true" aria-controls="gate-form-login">로그인</button>
-        <button class="gate-tab" id="gate-tab-register" type="button" role="tab" aria-selected="false" aria-controls="gate-form-register">처음 등록</button>
-      </div>
-
-      <form class="gate-form" id="gate-form-login" role="tabpanel" aria-labelledby="gate-tab-login" autocomplete="off" novalidate>
-        <label class="gf-field" for="login-no">
-          <span class="gf-label">캐디 번호</span>
-          <input class="gf-input" id="login-no" name="login-no" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 101" autocomplete="username" autocapitalize="off" spellcheck="false">
-        </label>
-        <label class="gf-field" for="login-pin">
-          <span class="gf-label">비밀번호 (PIN 4~6자리)</span>
-          <input class="gf-input" id="login-pin" name="login-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="숫자 4~6자리" autocomplete="current-password">
-        </label>
-        <button class="gate-submit" id="login-submit" type="submit">로그인</button>
-      </form>
-
-      <form class="gate-form" id="gate-form-register" role="tabpanel" aria-labelledby="gate-tab-register" autocomplete="off" hidden novalidate>
-        <label class="gf-field" for="reg-no">
-          <span class="gf-label">캐디 번호</span>
-          <input class="gf-input" id="reg-no" name="reg-no" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 101" autocomplete="username" autocapitalize="off" spellcheck="false">
-        </label>
-        <label class="gf-field" for="reg-pin">
-          <span class="gf-label">나만의 PIN 설정 (4~6자리)</span>
-          <input class="gf-input" id="reg-pin" name="reg-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="숫자 4~6자리" autocomplete="new-password">
-        </label>
-        <label class="gf-field" for="reg-team">
-          <span class="gf-label">팀 입장 코드</span>
-          <input class="gf-input" id="reg-team" name="reg-team" type="text" maxlength="40" placeholder="운영자에게 받은 팀 입장 코드" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        </label>
-        <p class="gf-hint" id="reg-hint">샘플 체험 모드예요. 팀 입장 코드 <b>DEMO</b> 로 바로 체험할 수 있어요.</p>
-        <button class="gate-submit" id="register-submit" type="submit">등록하고 시작</button>
+      <form class="gate-form" id="gate-form" autocomplete="off" novalidate>
+        <div class="gf-field">
+          <label class="gf-label" for="entry-code">입장 코드</label>
+          <span class="code-wrap">
+            <input class="gf-input code-input" id="entry-code" name="entry-code" type="password" maxlength="32" placeholder="입장 코드를 입력해 주세요" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+            <button class="eye-btn" id="entry-eye" type="button" aria-label="입장 코드 보기" aria-pressed="false" tabindex="-1">
+              <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5c-5 0-8.5 4.3-9.7 6.2a1.5 1.5 0 0 0 0 1.6C3.5 14.7 7 19 12 19s8.5-4.3 9.7-6.2a1.5 1.5 0 0 0 0-1.6C20.5 9.3 17 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.3 4.7l16 16 1.4-1.4-16-16-1.4 1.4zM12 5c-.9 0-1.8.15-2.6.4l1.7 1.7c.3-.05.6-.1.9-.1a4 4 0 0 1 4 4c0 .3-.05.6-.1.9l3.05 3.05c1.2-1.1 2.1-2.5 2.65-3.75a1.5 1.5 0 0 0 0-1.4C20.5 9.3 17 5 12 5zM2.3 12.8C3.5 14.7 7 19 12 19c1.3 0 2.5-.3 3.6-.75l-2.2-2.2a4 4 0 0 1-5.45-5.45L5.6 8.25c-1.4 1.1-2.45 2.5-3 3.75a1.5 1.5 0 0 0 0 1.6z"/></svg>
+            </button>
+          </span>
+        </div>
+        <button class="gate-submit" id="gate-submit" type="submit">입장하기</button>
       </form>
 
       <p class="gate-msg" id="gate-msg" role="alert" aria-live="polite" hidden></p>
+      <p class="gate-footnote">코드는 서버에서 안전하게 확인되고,<br>이 브라우저에는 남지 않아요.</p>
 
       <div class="gate-foot">
         <span class="demo-badge" id="gate-demo-badge" hidden>샘플 체험 데이터 · 실제 이름 0건</span>
+        <button class="admin-link" id="gate-admin-btn" type="button">관리</button>
       </div>
     </section>
-    <p class="gate-note" id="gate-note">샘플 체험 모드 · 입력한 번호와 PIN은 이 기기에만 저장돼요.</p>
+    <p class="naurutr-foot"><a href="https://narouter.kr/portfolio/" target="_blank" rel="noopener">우리 동네 알짜 정보 · 나·루터(나루TR)<span class="nf-arrow" aria-hidden="true"> ↗</span></a></p>
   </div>
 </div>
 
-<!-- 로그인 후 배치표 화면 -->
+<!-- 입장 후 배치표 화면 -->
 <div id="screen-roster" hidden>
 <div class="wrap">
   <header class="top">
@@ -390,10 +414,13 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
         <h1>배치표참고용</h1>
         <p class="sub" id="top-sub">Hill → Lake → Valley</p>
       </div>
-      <button class="logout-btn" id="logout-btn" type="button">로그아웃</button>
+      <div class="head-actions">
+        <button class="admin-btn" id="roster-admin-btn" type="button" hidden>관리</button>
+        <button class="logout-btn" id="logout-btn" type="button">나가기</button>
+      </div>
     </div>
-    <div class="acct-row">
-      <span class="acct-no" id="acct-no"></span>
+    <div class="acct-row" id="role-row" hidden>
+      <span class="role-badge" id="role-badge" hidden>마스터 모드</span>
       <span class="demo-badge" id="roster-demo-badge" hidden>샘플 체험 데이터 · 실제 이름 0건</span>
     </div>
     <form class="searchbar" id="search-form" role="search" autocomplete="off" novalidate>
@@ -409,7 +436,7 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
 </div>
 
 <main class="wrap" id="main" hidden>
-  <p class="guide" id="guide-line">이름이나 번호를 입력하면 내 자리·티오프가 강조돼요</p>
+  <p class="guide" id="guide-line">이름이나 번호를 입력하면 자리·티오프가 강조돼요</p>
   <div class="cols" id="cols">
     <div class="col-left">
       <section class="card hero" id="hero-card" aria-label="선택한 캐디" hidden>
@@ -498,9 +525,68 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   </div>
 </div>
 
-<script src="js/config.js"></script>
-<script src="js/sample-data.js"></script>
-<script src="js/auth.js"></script>
+<!-- 마스터 관리창 (모달 시트) — 게이트 '관리' 또는 마스터로 입장한 배치표 화면 '관리'에서 열림 -->
+<div class="m-overlay" id="master-modal" role="dialog" aria-modal="true" aria-labelledby="master-title" hidden>
+  <div class="m-sheet" id="master-sheet">
+    <div class="m-head">
+      <h2 class="m-title" id="master-title">마스터 관리</h2>
+      <button class="m-x" id="master-close-x" type="button" aria-label="관리창 닫기">✕</button>
+    </div>
+
+    <!-- 1단계: 마스터 입장 코드 확인 (잠김) -->
+    <div class="m-step" id="master-step1">
+      <p class="m-lead">마스터 입장 코드를 확인하면 입장 코드를 바꿀 수 있어요.</p>
+      <div class="m-field">
+        <label class="m-label" for="master-code">마스터 입장 코드</label>
+        <span class="code-wrap">
+          <input class="m-input code-input" id="master-code" type="password" maxlength="32" placeholder="마스터 입장 코드" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+          <button class="eye-btn" id="master-code-eye" type="button" aria-label="마스터 입장 코드 보기" aria-pressed="false" tabindex="-1">
+            <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5c-5 0-8.5 4.3-9.7 6.2a1.5 1.5 0 0 0 0 1.6C3.5 14.7 7 19 12 19s8.5-4.3 9.7-6.2a1.5 1.5 0 0 0 0-1.6C20.5 9.3 17 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.3 4.7l16 16 1.4-1.4-16-16-1.4 1.4zM12 5c-.9 0-1.8.15-2.6.4l1.7 1.7c.3-.05.6-.1.9-.1a4 4 0 0 1 4 4c0 .3-.05.6-.1.9l3.05 3.05c1.2-1.1 2.1-2.5 2.65-3.75a1.5 1.5 0 0 0 0-1.4C20.5 9.3 17 5 12 5zM2.3 12.8C3.5 14.7 7 19 12 19c1.3 0 2.5-.3 3.6-.75l-2.2-2.2a4 4 0 0 1-5.45-5.45L5.6 8.25c-1.4 1.1-2.45 2.5-3 3.75a1.5 1.5 0 0 0 0 1.6z"/></svg>
+          </button>
+        </span>
+      </div>
+      <button class="m-btn" id="master-open-btn" type="button">관리 모드 열기</button>
+      <p class="m-toast" id="master-step1-msg" role="alert" aria-live="polite" hidden></p>
+    </div>
+
+    <!-- 2단계: 입장 코드 변경 (열림) -->
+    <div class="m-step" id="master-step2" hidden>
+      <p class="m-lead">입장 코드를 바꿀 수 있어요. 새 코드는 4~32자로 정해 주세요.</p>
+
+      <section class="m-sec" aria-labelledby="team-sec-title">
+        <h3 class="m-sec-title" id="team-sec-title">일반 입장 코드 변경</h3>
+        <p class="m-note">저장 즉시 기존 코드는 무효가 됩니다.</p>
+        <div class="m-field">
+          <label class="m-label" for="team-code-new">새 일반 입장 코드</label>
+          <input class="m-input" id="team-code-new" type="text" maxlength="32" placeholder="4~32자" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+        <button class="m-btn small" id="team-save-btn" type="button">변경 저장</button>
+        <p class="m-toast" id="team-toast" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="m-sec" aria-labelledby="msec-title">
+        <h3 class="m-sec-title" id="msec-title">마스터 입장 코드 변경</h3>
+        <p class="m-note">바꾼 뒤부터는 새 마스터 코드로 관리창에 들어가요.</p>
+        <div class="m-field">
+          <label class="m-label" for="master-code-new">새 마스터 입장 코드</label>
+          <input class="m-input" id="master-code-new" type="text" maxlength="32" placeholder="4~32자" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+        <button class="m-btn small" id="master-save-btn" type="button">변경 저장</button>
+        <p class="m-toast" id="master-toast" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <div class="m-actions" id="master-actions">
+        <button class="m-btn" id="master-view-btn" type="button">배치표 보기</button>
+        <button class="m-btn line" id="master-close-btn" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js?v=20261223-v2"></script>
+<script src="js/sample-data.js?v=20261223-v2"></script>
+<script src="js/auth.js?v=20261223-v2"></script>
 <script>
 (function(){
   'use strict';
@@ -510,7 +596,6 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   var DEFAULT_S1_ROWS = 10;
   var SESSION2 = { start: '10:24', end: '12:24', interval_min: 6, skip: '11:48' };
   var KEY_RE = /^roster_(\d{4}-\d{2}-\d{2})$/;
-  var KEY_MY_NUM = 'dongbusan_my_caddy_num';
   var KEY_WAKE_OFFSET = 'dongbusan_wake_offset_min';
   var WAKE_OFFSETS = [60, 90, 120, 150, 180, 210, 240];
   var WAKE_DEFAULT = 180;
@@ -518,8 +603,8 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   var AUTH = window.RosterAuth;
   var IS_LIVE = AUTH.isLive();
 
-  /* myNo = 로그인한 내 캐디 번호(고정, 배치표에서 'me' 강조) · caddyNo = 지금 보고 있는 캐디 번호 */
-  var state = { selected: null, caddyNo: '', myNo: '', query: '', wakeOffset: WAKE_DEFAULT, day: null, liveDays: null };
+  /* caddyNo = 지금 보고 있는 캐디 번호(검색·칸 탭으로 선택) · role = 입장 역할('member' | 'master') */
+  var state = { selected: null, caddyNo: '', query: '', wakeOffset: WAKE_DEFAULT, day: null, liveDays: null, role: '' };
   /* 원본 배치표 사진 주소는 roster_days.sheet_url 로 따라온다. (로컬 샘플 체험에는 사진 없음) */
   var SHEET_PHOTOS = {};
   var LB_MIN_SCALE = 1;
@@ -616,10 +701,6 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
       return true;
     } catch (e) { return false; }
   }
-  function readMyNum(){
-    var v = text(safeGet(KEY_MY_NUM));
-    return /^[0-9]{1,4}$/.test(v) ? v : '';
-  }
   function readWakeOffset(){
     var raw = safeGet(KEY_WAKE_OFFSET);
     var v = Number(raw);
@@ -628,7 +709,7 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   }
 
   function readStore(){
-    /* 1) Supabase 연결 모드: 로그인 후 서버(RPC roster_get_days)에서 받아 온 날짜들 */
+    /* 1) Supabase 연결 모드: 입장 후 서버(RPC roster_enter_with_code)에서 받아 온 날짜들 */
     if (IS_LIVE){
       var liveRows = Array.isArray(state.liveDays) ? state.liveDays.slice() : [];
       liveRows.sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
@@ -911,12 +992,10 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
     var no = c ? text(c.no) : text(state.caddyNo);
     var name = c ? text(c.name) : '';
     var cart = c ? text(c.cart) : '';
-    var isMe = !!c && state.myNo !== '' && no === state.myNo;
-    var viewingMe = no === state.myNo;
-    var report = isMe ? text(day.report) : '';
-    var reportNote = isMe ? text(day.reportNote) : '';
+    var report = '';
+    var reportNote = '';
 
-    setText('hero-who', viewingMe ? '내 자리' : '선택한 캐디');
+    setText('hero-who', '선택한 캐디');
     setText('hero-tee', found ? (time || '—') : '—');
     setText('hero-course', found ? (course || '—') : '—');
 
@@ -1048,10 +1127,8 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
       return cell;
     }
     var no = text(caddy.no);
-    var isMe = state.myNo !== '' && no === state.myNo;
     var isView = state.caddyNo !== '' && no === state.caddyNo;
-    if (isMe) cell.classList.add('me');
-    else if (isView) cell.classList.add('view');
+    if (isView) cell.classList.add('view');
 
     var btn = el('button', 'sh-pick');
     btn.type = 'button';
@@ -1059,7 +1136,7 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
     btn.setAttribute('aria-pressed', isView ? 'true' : 'false');
     btn.setAttribute('aria-label', (no ? no + ' ' : '') + text(caddy.name) + ' 선택');
     btn.appendChild(el('span', 'c-name', text(caddy.name)));
-    if ((isMe || isView) && text(caddy.cart)) btn.appendChild(el('span', 'c-sub', '카트 ' + text(caddy.cart)));
+    if (isView && text(caddy.cart)) btn.appendChild(el('span', 'c-sub', '카트 ' + text(caddy.cart)));
     if (text(caddy.tag)) btn.appendChild(el('span', 'c-sub c-tag', text(caddy.tag)));
     btn.addEventListener('click', function(){ selectCaddy(no); });
     cell.appendChild(btn);
@@ -1127,7 +1204,7 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   }
 
   function selectCaddy(no){
-    /* 다른 캐디를 눌러도 '내 번호'(로그인한 번호)는 바뀌지 않는다. 보기만 그 캐디로 전환. */
+    /* 검색 결과나 시간표 칸을 누르면 그 캐디의 자리·티오프·기상 시간을 보여 준다. */
     var v = text(no);
     if (!/^[0-9]{1,4}$/.test(v)) return;
     state.caddyNo = v;
@@ -1138,8 +1215,8 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   }
 
   function clearSelection(){
-    /* 해제 = 내 번호 자리로 되돌아가기 */
-    state.caddyNo = state.myNo;
+    /* 해제 = 선택을 지우고 처음 안내 문구로 되돌아간다 */
+    state.caddyNo = '';
     state.query = '';
     var inp = byId('search-input');
     if (inp) inp.value = '';
@@ -1760,24 +1837,11 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
   }
 
 
-  /* ---------- 입장 게이트: 로그인 · 처음 등록 · 로그아웃 ---------- */
+  /* ---------- 입장 게이트: 입장 코드 1칸 · 마스터 관리창 · 나가기 ---------- */
 
   var gateBusy = false;
-
-  function normalizeDigits(v, max){
-    return String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, '').slice(0, max);
-  }
-
-  function setGateTab(which){
-    var isLogin = which !== 'register';
-    var tLogin = byId('gate-tab-login'), tReg = byId('gate-tab-register');
-    var fLogin = byId('gate-form-login'), fReg = byId('gate-form-register');
-    if (tLogin){ tLogin.classList.toggle('on', isLogin); tLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false'); }
-    if (tReg){ tReg.classList.toggle('on', !isLogin); tReg.setAttribute('aria-selected', !isLogin ? 'true' : 'false'); }
-    if (fLogin) fLogin.hidden = !isLogin;
-    if (fReg) fReg.hidden = isLogin;
-    gateMsg('');
-  }
+  var masterToken = '';      /* 마스터 인증을 통과한 코드 (메모리 · sessionStorage 세션에만) */
+  var masterVerified = false;
 
   function gateMsg(msg, ok){
     var n = byId('gate-msg');
@@ -1788,12 +1852,14 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
     n.classList.toggle('ok', !!ok);
   }
 
+  function setBtnBusy(id, on){
+    var b = byId(id);
+    if (b) b.disabled = !!on;
+  }
+
   function setGateBusy(on){
     gateBusy = !!on;
-    ['login-submit', 'register-submit'].forEach(function(id){
-      var b = byId(id);
-      if (b) b.disabled = gateBusy;
-    });
+    setBtnBusy('gate-submit', gateBusy);
   }
 
   function showGate(){
@@ -1810,98 +1876,81 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
     if (r) r.hidden = false;
   }
 
-  function clearGateInputs(){
-    ['login-no', 'login-pin', 'reg-no', 'reg-pin', 'reg-team'].forEach(function(id){
-      var n = byId(id);
-      if (n) n.value = '';
+  function setEye(btnId, inputId, show){
+    var b = byId(btnId), inp = byId(inputId);
+    if (inp) inp.type = show ? 'text' : 'password';
+    if (b){
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      var base = btnId === 'master-code-eye' ? '마스터 입장 코드 ' : '입장 코드 ';
+      b.setAttribute('aria-label', base + (show ? '숨기기' : '보기'));
+    }
+  }
+
+  function bindEye(btnId, inputId){
+    var b = byId(btnId), inp = byId(inputId);
+    if (!b || !inp) return;
+    b.addEventListener('click', function(){
+      var show = inp.type === 'password';
+      setEye(btnId, inputId, show);
+      if (inp.focus) inp.focus();
     });
   }
 
-  function enterRoster(caddyNo){
-    state.myNo = caddyNo;
-    state.caddyNo = caddyNo;
+  function clearGateInputs(){
+    var n = byId('entry-code');
+    if (n) n.value = '';
+    setEye('entry-eye', 'entry-code', false);
+  }
+
+  function setRoleUi(){
+    var isMaster = state.role === 'master';
+    var badge = byId('role-badge'), adminBtn = byId('roster-admin-btn');
+    var row = byId('role-row'), demoBadge = byId('roster-demo-badge');
+    if (badge){ badge.hidden = !isMaster; badge.textContent = isMaster ? '마스터 모드' : ''; }
+    if (adminBtn) adminBtn.hidden = !isMaster;
+    if (demoBadge) demoBadge.hidden = IS_LIVE;
+    if (row) row.hidden = !(isMaster || !IS_LIVE);
+  }
+
+  function enterRoster(role, days){
+    state.role = role === 'master' ? 'master' : 'member';
+    state.caddyNo = '';
     state.query = '';
     state.selected = null;
     state.day = null;
-    safeSet(KEY_MY_NUM, caddyNo); /* '내 번호' 자동 기억 (기상 시간 설정과 함께 유지) */
-    setText('acct-no', '내 번호 ' + caddyNo + '번');
+    state.liveDays = IS_LIVE ? (Array.isArray(days) ? days.map(function(d){
+      return { date: d.date, data: d.data, sheet_url: d.sheet_url || '' };
+    }) : []) : null;
     var inp = byId('search-input');
     if (inp) inp.value = '';
     clearGateInputs();
+    setRoleUi();
     showRoster();
     render();
     if (window.scrollTo) window.scrollTo(0, 0);
   }
 
-  function loadDaysAndEnter(caddyNo, pin, role){
-    return AUTH.getDays(caddyNo, pin).then(function(res){
-      if (!res || !res.ok){
-        setGateBusy(false);
-        gateMsg((res && res.message) ? res.message : '배치표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
-        return false;
-      }
-      state.liveDays = IS_LIVE ? (Array.isArray(res.days) ? res.days.map(function(d){
-        return { date: d.date, data: d.data, sheet_url: d.sheet_url || '' };
-      }) : []) : null;
-
-      /* 실서비스에서는 탭을 닫으면 사라지는 sessionStorage 에만 PIN 을 둔다 (get_days 호출용) */
-      if (IS_LIVE) AUTH.session.set({ caddyNo: caddyNo, pin: pin, role: role || res.role || 'member' });
-      else AUTH.session.set({ caddyNo: caddyNo, role: role || res.role || 'member', demo: true });
-
-      setGateBusy(false);
-      enterRoster(caddyNo);
-      return true;
-    }).catch(function(){
-      setGateBusy(false);
-      gateMsg('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
-      return false;
-    });
-  }
-
-  function handleLoginSubmit(ev){
+  function handleGateSubmit(ev){
     if (ev && ev.preventDefault) ev.preventDefault();
     if (gateBusy) return;
-    var noEl = byId('login-no'), pinEl = byId('login-pin');
-    var no = normalizeDigits(noEl && noEl.value, 4);
-    var pin = normalizeDigits(pinEl && pinEl.value, 6);
-    if (!/^[0-9]{1,4}$/.test(no)){ gateMsg('캐디 번호를 숫자로 입력해 주세요.'); if (noEl && noEl.focus) noEl.focus(); return; }
-    if (!/^[0-9]{4,6}$/.test(pin)){ gateMsg('PIN은 숫자 4~6자리예요.'); if (pinEl && pinEl.focus) pinEl.focus(); return; }
+    var inp = byId('entry-code');
+    var code = text(inp && inp.value);
+    if (!code){ gateMsg('입장 코드를 입력해 주세요.'); if (inp && inp.focus) inp.focus(); return; }
 
     setGateBusy(true);
     gateMsg('');
-    AUTH.login(no, pin).then(function(res){
+    AUTH.enterWithCode(code).then(function(res){
       if (!res || !res.ok){
         setGateBusy(false);
-        gateMsg((res && res.message) ? res.message : '로그인하지 못했어요. 번호와 PIN을 확인해 주세요.');
-        return false;
+        gateMsg((res && res.message) ? res.message : '입장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
       }
-      return loadDaysAndEnter(no, pin, res.role || 'member');
-    }).catch(function(){
+      var role = res.role === 'master' ? 'master' : 'member';
+      masterToken = role === 'master' ? code : '';
+      masterVerified = role === 'master';
+      AUTH.session.set({ role: role, code: code, masterCode: role === 'master' ? code : '', demo: !IS_LIVE });
       setGateBusy(false);
-      gateMsg('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
-    });
-  }
-
-  function handleRegisterSubmit(ev){
-    if (ev && ev.preventDefault) ev.preventDefault();
-    if (gateBusy) return;
-    var noEl = byId('reg-no'), pinEl = byId('reg-pin'), teamEl = byId('reg-team');
-    var no = normalizeDigits(noEl && noEl.value, 4);
-    var pin = normalizeDigits(pinEl && pinEl.value, 6);
-    var team = text(teamEl && teamEl.value);
-    if (!/^[0-9]{1,4}$/.test(no)){ gateMsg('캐디 번호를 숫자로 입력해 주세요.'); if (noEl && noEl.focus) noEl.focus(); return; }
-    if (!/^[0-9]{4,6}$/.test(pin)){ gateMsg('나만의 PIN(숫자 4~6자리)을 정해 주세요.'); if (pinEl && pinEl.focus) pinEl.focus(); return; }
-    if (!team){ gateMsg('팀 입장 코드를 입력해 주세요.'); if (teamEl && teamEl.focus) teamEl.focus(); return; }
-
-    setGateBusy(true);
-    gateMsg('');
-    AUTH.register(no, pin, team).then(function(res){
-      if (!res || !res.ok){
-        setGateBusy(false);
-        gateMsg((res && res.message) ? res.message : '등록하지 못했어요. 다시 시도해 주세요.');
-        return false;
-      }
-      return loadDaysAndEnter(no, pin, res.role || 'member');
+      enterRoster(role, res.days);
     }).catch(function(){
       setGateBusy(false);
       gateMsg('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
@@ -1910,74 +1959,290 @@ body.lb-open{overflow:hidden;overscroll-behavior:none;overscroll-behavior-x:none
 
   function handleLogout(){
     AUTH.session.clear();
-    state.myNo = '';
+    masterToken = '';
+    masterVerified = false;
+    closeMasterPanel();
+    state.role = '';
     state.caddyNo = '';
     state.query = '';
     state.selected = null;
     state.day = null;
     state.liveDays = null;
-    safeSet(KEY_MY_NUM, null);
     if (lb.open) closeLightbox();
     var inp = byId('search-input');
     if (inp) inp.value = '';
     var hits = byId('search-hits');
     if (hits){ clear(hits); hits.hidden = true; }
-    setText('acct-no', '');
+    setRoleUi();
     clearGateInputs();
-    setGateTab('login');
     gateMsg('');
     showGate();
   }
 
+  /* ---------- 마스터 관리창 (모달) ---------- */
+
+  function toastMsg(id, msg, ok){
+    var n = byId(id);
+    if (!n) return;
+    if (!msg){ n.hidden = true; n.textContent = ''; n.classList.remove('ok'); return; }
+    n.hidden = false;
+    n.textContent = msg;
+    n.classList.toggle('ok', !!ok);
+  }
+
+  function clearMasterMessages(){
+    toastMsg('master-step1-msg', '');
+    toastMsg('team-toast', '');
+    toastMsg('master-toast', '');
+  }
+
+  function showMasterStep(step){
+    var s1 = byId('master-step1'), s2 = byId('master-step2');
+    if (s1) s1.hidden = step !== 1;
+    if (s2) s2.hidden = step !== 2;
+  }
+
+  function isInRoster(){
+    var r = byId('screen-roster');
+    return !!(r && !r.hidden);
+  }
+
+  function syncMasterActions(){
+    var viewBtn = byId('master-view-btn'), actions = byId('master-actions');
+    var inRoster = isInRoster();
+    if (viewBtn) viewBtn.hidden = inRoster;
+    if (actions) actions.classList.toggle('one', inRoster);
+  }
+
+  function openMasterPanel(){
+    var modal = byId('master-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.documentElement.classList.add('m-open');
+    document.body.classList.add('m-open');
+    clearMasterMessages();
+    var codeInp = byId('master-code');
+    if (codeInp) codeInp.value = '';
+    setEye('master-code-eye', 'master-code', false);
+    syncMasterActions();
+
+    if (masterVerified && masterToken){
+      showMasterStep(2);
+      return;
+    }
+    if (masterToken){
+      /* 세션에 남은 마스터 코드가 아직 유효한지 서버에 확인 */
+      setBtnBusy('master-open-btn', true);
+      AUTH.masterVerify(masterToken).then(function(res){
+        setBtnBusy('master-open-btn', false);
+        if (res && res.ok){ masterVerified = true; syncMasterActions(); showMasterStep(2); return; }
+        if (res && res.code === 'pgrst202'){ showMasterStep(1); toastMsg('master-step1-msg', res.message, false); return; }
+        masterToken = ''; masterVerified = false;
+        showMasterStep(1);
+        if (res && res.message) toastMsg('master-step1-msg', res.message, false);
+      }).catch(function(){
+        setBtnBusy('master-open-btn', false);
+        showMasterStep(1);
+        toastMsg('master-step1-msg', '연결에 실패했어요. 잠시 후 다시 시도해 주세요.', false);
+      });
+      return;
+    }
+    showMasterStep(1);
+    if (codeInp && codeInp.focus) codeInp.focus();
+  }
+
+  function closeMasterPanel(){
+    var modal = byId('master-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.documentElement.classList.remove('m-open');
+    document.body.classList.remove('m-open');
+    clearMasterMessages();
+    var teamInp = byId('team-code-new'), mInp = byId('master-code-new'), codeInp = byId('master-code');
+    if (teamInp) teamInp.value = '';
+    if (mInp) mInp.value = '';
+    if (codeInp) codeInp.value = '';
+    setEye('master-code-eye', 'master-code', false);
+    /* 게이트에서 연 경우(배치표 화면 밖)에는 닫을 때 마스터 인증을 풀어 둔다 */
+    if (!isInRoster()){
+      masterToken = '';
+      masterVerified = false;
+    }
+  }
+
+  function handleMasterOpen(){
+    var inp = byId('master-code');
+    var code = text(inp && inp.value);
+    if (!code){ toastMsg('master-step1-msg', '마스터 입장 코드를 입력해 주세요.', false); if (inp && inp.focus) inp.focus(); return; }
+    setBtnBusy('master-open-btn', true);
+    toastMsg('master-step1-msg', '');
+    AUTH.masterVerify(code).then(function(res){
+      setBtnBusy('master-open-btn', false);
+      if (!res || !res.ok){
+        toastMsg('master-step1-msg', (res && res.message) ? res.message : '마스터 코드를 확인하지 못했어요.', false);
+        return;
+      }
+      masterToken = code;
+      masterVerified = true;
+      if (inp) inp.value = '';
+      /* 배치표 화면에 마스터로 들어와 있다면 세션의 마스터 코드도 새로 맞춰 둔다 */
+      var sess = AUTH.session.get();
+      if (sess && text(sess.code) && text(sess.role) === 'master'){
+        sess.masterCode = code;
+        sess.code = code;
+        AUTH.session.set(sess);
+      }
+      syncMasterActions();
+      showMasterStep(2);
+    }).catch(function(){
+      setBtnBusy('master-open-btn', false);
+      toastMsg('master-step1-msg', '연결에 실패했어요. 잠시 후 다시 시도해 주세요.', false);
+    });
+  }
+
+  function handleMasterUpdateError(res, toastId){
+    var msg = (res && res.message) ? res.message : '변경하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    if (res && (res.code === 'bad_master_code' || res.code === 'master_not_configured')){
+      masterToken = '';
+      masterVerified = false;
+      showMasterStep(1);
+      toastMsg('master-step1-msg', msg, false);
+      return;
+    }
+    toastMsg(toastId, msg, false);
+  }
+
+  function saveNewCode(kind){
+    var isTeam = kind === 'team';
+    var inpId = isTeam ? 'team-code-new' : 'master-code-new';
+    var btnId = isTeam ? 'team-save-btn' : 'master-save-btn';
+    var toastId = isTeam ? 'team-toast' : 'master-toast';
+    var inp = byId(inpId);
+    var v = text(inp && inp.value);
+    if (v.length < 4 || v.length > 32){
+      toastMsg(toastId, (isTeam ? '새 일반 입장 코드' : '새 마스터 입장 코드') + '는 4~32자로 입력해 주세요.', false);
+      if (inp && inp.focus) inp.focus();
+      return;
+    }
+    if (!masterVerified || !masterToken){
+      showMasterStep(1);
+      toastMsg('master-step1-msg', '마스터 입장 코드를 다시 확인해 주세요.', false);
+      return;
+    }
+    setBtnBusy(btnId, true);
+    toastMsg(toastId, '');
+    AUTH.masterUpdateCodes(masterToken, isTeam ? v : null, isTeam ? null : v).then(function(res){
+      setBtnBusy(btnId, false);
+      if (!res || !res.ok){ handleMasterUpdateError(res, toastId); return; }
+      var ok = isTeam ? !!res.updated_team : !!res.updated_master;
+      if (inp) inp.value = '';
+      if (!isTeam && ok){
+        /* 마스터 코드가 바뀌면 지금 세션의 마스터 토큰도 새 코드로 바꿔 다음 저장·새로고침이 끊기지 않게 */
+        masterToken = v;
+        masterVerified = true;
+        var sess = AUTH.session.get();
+        if (sess && text(sess.code)){
+          sess.masterCode = v;
+          if (text(sess.role) === 'master') sess.code = v;
+          AUTH.session.set(sess);
+        }
+      }
+      toastMsg(toastId, res.message || (isTeam ? '일반 입장 코드를 변경했어요.' : '마스터 입장 코드를 변경했어요.'), true);
+    }).catch(function(){
+      setBtnBusy(btnId, false);
+      toastMsg(toastId, '연결에 실패했어요. 잠시 후 다시 시도해 주세요.', false);
+    });
+  }
+
+  function handleMasterView(){
+    if (!masterVerified || !masterToken){ showMasterStep(1); return; }
+    var token = masterToken;
+    setBtnBusy('master-view-btn', true);
+    AUTH.enterWithCode(token).then(function(res){
+      setBtnBusy('master-view-btn', false);
+      if (!res || !res.ok){
+        if (res && (res.code === 'bad_code' || res.code === 'bad_master_code')){
+          masterToken = ''; masterVerified = false; showMasterStep(1);
+        }
+        toastMsg('master-step1-msg', (res && res.message) ? res.message : '배치표를 불러오지 못했어요.', false);
+        return;
+      }
+      closeMasterPanel();
+      masterToken = token;
+      masterVerified = true;
+      AUTH.session.set({ role: 'master', code: token, masterCode: token, demo: !IS_LIVE });
+      enterRoster('master', res.days);
+    }).catch(function(){
+      setBtnBusy('master-view-btn', false);
+      toastMsg('master-step1-msg', '연결에 실패했어요. 잠시 후 다시 시도해 주세요.', false);
+    });
+  }
+
   function initGate(){
-    var tabLogin = byId('gate-tab-login'), tabReg = byId('gate-tab-register');
-    if (tabLogin) tabLogin.addEventListener('click', function(){ setGateTab('login'); });
-    if (tabReg) tabReg.addEventListener('click', function(){ setGateTab('register'); });
-    var fLogin = byId('gate-form-login'), fReg = byId('gate-form-register');
-    if (fLogin) fLogin.addEventListener('submit', handleLoginSubmit);
-    if (fReg) fReg.addEventListener('submit', handleRegisterSubmit);
+    var form = byId('gate-form');
+    if (form) form.addEventListener('submit', handleGateSubmit);
     var logBtn = byId('logout-btn');
     if (logBtn) logBtn.addEventListener('click', handleLogout);
 
-    /* 번호·PIN 칸에는 숫자만 들어가게 */
-    [['login-no', 4], ['login-pin', 6], ['reg-no', 4], ['reg-pin', 6]].forEach(function(pair){
-      var n = byId(pair[0]);
-      if (!n) return;
-      n.addEventListener('input', function(){
-        var v = normalizeDigits(n.value, pair[1]);
-        if (n.value !== v) n.value = v;
-      });
+    bindEye('entry-eye', 'entry-code');
+    bindEye('master-code-eye', 'master-code');
+
+    var gateAdmin = byId('gate-admin-btn'), rosterAdmin = byId('roster-admin-btn');
+    if (gateAdmin) gateAdmin.addEventListener('click', openMasterPanel);
+    if (rosterAdmin) rosterAdmin.addEventListener('click', openMasterPanel);
+
+    var mOpen = byId('master-open-btn');
+    if (mOpen) mOpen.addEventListener('click', handleMasterOpen);
+    var mCode = byId('master-code');
+    if (mCode) mCode.addEventListener('keydown', function(ev){
+      if (ev && ev.key === 'Enter'){ if (ev.preventDefault) ev.preventDefault(); handleMasterOpen(); }
+    });
+    var teamSave = byId('team-save-btn');
+    if (teamSave) teamSave.addEventListener('click', function(){ saveNewCode('team'); });
+    var masterSave = byId('master-save-btn');
+    if (masterSave) masterSave.addEventListener('click', function(){ saveNewCode('master'); });
+    var mView = byId('master-view-btn');
+    if (mView) mView.addEventListener('click', handleMasterView);
+    var mCloseBtn = byId('master-close-btn'), mCloseX = byId('master-close-x');
+    if (mCloseBtn) mCloseBtn.addEventListener('click', closeMasterPanel);
+    if (mCloseX) mCloseX.addEventListener('click', closeMasterPanel);
+    var overlay = byId('master-modal');
+    if (overlay) overlay.addEventListener('click', function(ev){
+      if (ev && ev.target === overlay) closeMasterPanel();
+    });
+    document.addEventListener('keydown', function(ev){
+      if (!ev || ev.key !== 'Escape') return;
+      var modal = byId('master-modal');
+      if (modal && !modal.hidden) closeMasterPanel();
     });
 
-    /* 샘플 체험 모드 / 실서비스(Supabase 연결) 안내 구분 */
-    var gateBadge = byId('gate-demo-badge'), rosterBadge = byId('roster-demo-badge');
+    /* 샘플 체험 모드에서만 샘플 배지 표시 */
+    var gateBadge = byId('gate-demo-badge');
     if (gateBadge) gateBadge.hidden = IS_LIVE;
-    if (rosterBadge) rosterBadge.hidden = IS_LIVE;
-    var hint = byId('reg-hint');
-    if (hint && IS_LIVE){
-      hint.textContent = '팀 입장 코드는 운영자(관리자)에게 받아서 입력해 주세요.';
-    }
-    var note = byId('gate-note');
-    if (note && IS_LIVE){
-      note.textContent = '입력한 PIN은 서버에서 안전하게 확인되고, 이 브라우저에는 남지 않아요.';
-    }
   }
 
   function boot(){
     var sess = AUTH.session.get();
-    var sessNo = sess ? text(sess.caddyNo) : '';
-    if (/^[0-9]{1,4}$/.test(sessNo)){
-      if (IS_LIVE && text(sess.pin)){
-        setGateBusy(true);
-        loadDaysAndEnter(sessNo, text(sess.pin), text(sess.role) || 'member').then(function(ok){
-          if (!ok){ AUTH.session.clear(); showGate(); }
-        });
-        return;
-      }
-      if (!IS_LIVE && AUTH.demoHasAccount(sessNo)){
-        enterRoster(sessNo);
-        return;
-      }
+    var code = sess ? text(sess.code) : '';
+    if (code){
+      setGateBusy(true);
+      AUTH.enterWithCode(code).then(function(res){
+        setGateBusy(false);
+        if (res && res.ok){
+          var role = res.role === 'master' ? 'master' : 'member';
+          if (role === 'master'){
+            masterToken = text(sess.masterCode) || code;
+            masterVerified = true;
+          }
+          enterRoster(role, res.days);
+        } else {
+          AUTH.session.clear();
+          masterToken = '';
+          masterVerified = false;
+          showGate();
+        }
+      }).catch(function(){ setGateBusy(false); showGate(); });
+      return;
     }
     showGate();
   }
